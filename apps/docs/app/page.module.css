@@ -1,0 +1,30 @@
+.page {
+  max-width: 76ch;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+  font-family: var(--font-geist-sans), sans-serif;
+  line-height: 1.6;
+}
+.page section {
+  margin-top: 2rem;
+}
+.page h2,
+.page p,
+.page dl,
+.page pre {
+  margin-bottom: 1rem;
+}
+.page dt {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+.page code {
+  font-family: var(--font-geist-mono), monospace;
+  overflow-wrap: anywhere;
+}
+.page pre {
+  overflow-x: auto;
+}
+.page a {
+  text-decoration: underline;
+}

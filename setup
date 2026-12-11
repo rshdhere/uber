@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Personalize a new template checkout and configure its local environment."""
+
+import getpass
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import warnings
+from tempfile import NamedTemporaryFile
+
+
+TEMPLATE_NAME = "launchbase"
+
+
+def replace_file(path, data, mode):
+    with NamedTemporaryFile(dir=path.parent, delete=False) as draft:
+        try:
+            draft.write(data)
+            draft.flush()
+            os.chmod(draft.name, mode)
+            os.replace(draft.name, path)
+        finally:
+            Path(draft.name).unlink(missing_ok=True)
+
+
+def personalize(name):
+    display = " ".join(word.capitalize() for word in name.split("-"))
+    forms = {TEMPLATE_NAME: name, TEMPLATE_NAME.capitalize(): display,
+             TEMPLATE_NAME.upper(): name.upper().replace("-", "_")}
+    pattern = re.compile("|".join(forms))
+
+    def renamed(text):
+        return pattern.sub(lambda match: forms[match.group()], text)
+
+    tracked = subprocess.check_output(["git", "ls-files", "-z", "--cached"]).split(b"\0")
+    edits = []
+    moves = set()
+    for entry in filter(None, tracked):
+        path = Path(os.fsdecode(entry))
+        if path.is_symlink() or not path.is_file():
+            continue
+        data = path.read_bytes()
+        if b"\0" not in data:
+            try:
+                source = data.decode()
+                if path == Path("compose.yaml"):
+                    # A pre-setup volume may already be initialized with the template login.
+                    source = re.sub(r"(?m)^(\s*(?:- )?)pgdata:", rf"\g<1>pgdata-{TEMPLATE_NAME}:", source)
+                if path == Path(__file__).resolve().relative_to(Path.cwd()):
+                    # Clear the template marker so reruns keep the chosen project name.
+                    source = source.replace(f'TEMPLATE_NAME = "{TEMPLATE_NAME}"', "TEMPLATE_NAME = None", 1)
+                updated = renamed(source).encode()
+            except UnicodeDecodeError:
+                updated = data
+            if updated != data:
+                edits.append((path, updated))
+        for part in (path, *path.parents):
+            if renamed(part.name) != part.name:
+                moves.add((part, part.with_name(renamed(part.name))))
+    for _, dest in moves:
+        if os.path.lexists(dest):
+            sys.exit(f"Rename destination already exists: {dest}")
+    for path, data in edits:
+        replace_file(path, data, path.stat().st_mode & 0o777)
+    for src, dest in sorted(moves, key=lambda pair: len(pair[0].parts), reverse=True):
+        src.rename(dest)
+
+
+def configure_email():
+    warnings.simplefilter("error", getpass.GetPassWarning)
+    key = getpass.getpass("Resend API key (hidden, Enter to keep existing settings or skip): ").strip()
+    if not key:
+        return {}
+    if not re.fullmatch(r"re_[A-Za-z0-9_-]+", key):
+        sys.exit("Expected a Resend key beginning with re_.")
+    sender = input("Sender email on your verified Resend domain: ").strip()
+    if not re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", sender):
+        sys.exit("Enter a sender address such as auth@example.com.")
+    return {"RESEND_API_KEY": key, "RESEND_FROM_EMAIL": sender}
+
+
+def main():
+    os.chdir(Path(__file__).resolve().parent)
+    current = json.loads(Path("package.json").read_text())["name"]
+    name = input(f"Project name [{current}]: ").strip() or current
+    if not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", name):
+        sys.exit("Use lowercase letters, numbers, and single hyphens, starting with a letter.")
+    if current != TEMPLATE_NAME and name != current:
+        sys.exit(f"This checkout is already named {current}. Run setup with that name to update email settings.")
+    settings = configure_email()
+    if name != current:
+        personalize(name)
+    subprocess.run(["./start.sh"], check=True, stdout=subprocess.DEVNULL)
+    env = Path(".env")
+    content = env.read_text()
+    if settings:
+        for key, value in settings.items():
+            line = f"{key}={value}"
+            content, count = re.subn(rf"^{key}=.*$", lambda _: line, content, flags=re.M)
+            if not count:
+                content = content.rstrip("\n") + "\n" + line + "\n"
+        replace_file(env, content.encode(), 0o600)
+    print(f"{name} is configured. Start the stack with: docker compose up -d")
+    if any(not re.search(rf"^{key}=.+$", content, re.M) for key in ("RESEND_API_KEY", "RESEND_FROM_EMAIL")):
+        print("Email signup requires Resend. Run ./setup again when you have a key and verified sender.")
+    token_name = name.upper().replace("-", "_") + "_ENVIRONMENT_ADMIN_TOKEN"
+    print(f"\nOptional GitHub environment protections for {name}")
+    print(f"Create {token_name} at https://github.com/settings/personal-access-tokens/new"
+          f"?name={token_name}&actions=read&administration=write")
+    print("Select only your project repository. Set Actions to Read-only and Administration to Read and write.")
+    print(f"Save the token value as the Actions repository secret {token_name}.")
+    print("Run the Set up environments workflow with apply_protections selected. See README.md for details.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except getpass.GetPassWarning:
+        sys.exit("Run ./setup in an interactive terminal to enter the key privately.")
+    except (EOFError, KeyboardInterrupt):
+        sys.exit("\nSetup cancelled.")

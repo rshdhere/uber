@@ -1,0 +1,23 @@
+{
+  "exporters": {
+    "datadog": {
+      "api": {
+        "key": "${env:DD_API_KEY}",
+        "site": "${env:DD_SITE}"
+      }
+    }
+  },
+  "service": {
+    "pipelines": {
+      "traces": {
+        "exporters": ["otlphttp/jaeger", "datadog"]
+      },
+      "metrics": {
+        "exporters": ["prometheus", "datadog"]
+      },
+      "logs": {
+        "exporters": ["otlphttp/loki", "datadog"]
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+name: Start the migrated API and production web app
+description: Start the migrated API and production web app
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: pnpm --filter @repo/api db:migrate
+    - shell: bash
+      run: pnpm --filter @repo/web build
+    - name: Start API and production web build
+      shell: bash
+      run: |
+        pnpm --filter @repo/api start > "$RUNNER_TEMP/api.log" 2>&1 &
+        pnpm --filter @repo/web start > "$RUNNER_TEMP/web.log" 2>&1 &
+        curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 1 --max-time 5 \
+          http://localhost:3000/api/auth/get-session | jq -e 'type == "null"'

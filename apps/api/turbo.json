@@ -1,0 +1,45 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "dev": {
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "VAULT_SECRETS_FILE",
+        "BETTER_AUTH_URL",
+        "BETTER_AUTH_SECRET",
+        "RESEND_API_KEY",
+        "RESEND_FROM_EMAIL",
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "GITHUB_CLIENT_ID",
+        "GITHUB_CLIENT_SECRET",
+        "SHUTDOWN_TIMEOUT_MS",
+        "NODE_ENV",
+        "PORT",
+        "LAUNCHBASE_ENVIRONMENT",
+        "OTEL_*"
+      ]
+    },
+    "start": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "VAULT_SECRETS_FILE",
+        "BETTER_AUTH_URL",
+        "BETTER_AUTH_SECRET",
+        "RESEND_API_KEY",
+        "RESEND_FROM_EMAIL",
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "GITHUB_CLIENT_ID",
+        "GITHUB_CLIENT_SECRET",
+        "SHUTDOWN_TIMEOUT_MS",
+        "NODE_ENV",
+        "PORT",
+        "LAUNCHBASE_ENVIRONMENT",
+        "OTEL_*"
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+.agents/
+.aws/
+.codex/
+.husky/
+**/node_modules/
+**/.next/
+**/.turbo/
+**/dist/
+**/build/
+**/out/
+**/coverage/
+**/.env*
+pnpm-lock.yaml
+skills-lock.json

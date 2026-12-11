@@ -1,0 +1,218 @@
+openapi: 3.0.3
+info:
+  title: Launchbase authentication API
+  version: 1.0.0
+  description: Email authentication and session operations used by the web application. Swagger UI sends requests through the development gateway and the browser manages the session cookie.
+servers:
+  - url: /dev-api
+    description: Same-origin development gateway
+paths:
+  /login:
+    post:
+      summary: Sign in with email and password
+      requestBody: { $ref: "#/components/requestBodies/Login" }
+      responses:
+        "200": { $ref: "#/components/responses/SignedIn" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { description: Invalid email or password }
+        "403": { description: Verification required or origin rejected }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /signup:
+    post:
+      summary: Create an account and request a verification email
+      requestBody: { $ref: "#/components/requestBodies/Signup" }
+      responses:
+        "200": { $ref: "#/components/responses/Registered" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "422": { description: Registration could not be completed }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/auth/sign-in/email:
+    $ref: "#/paths/~1login"
+  /api/auth/sign-up/email:
+    $ref: "#/paths/~1signup"
+  /api/auth/sign-in/social:
+    post:
+      summary: Start a browser OAuth sign-in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider]
+              properties:
+                provider: { type: string, enum: [google, github] }
+                callbackURL:
+                  { type: string, description: Destination after sign-in }
+      responses:
+        "200":
+          description: Authorization URL for the browser
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, redirect]
+                properties:
+                  url: { type: string, format: uri }
+                  redirect: { type: boolean }
+        "404": { description: Provider is unavailable }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/auth/callback/{id}:
+    get:
+      summary: Complete the provider redirect in the originating browser
+      parameters:
+        - {
+            in: path,
+            name: id,
+            required: true,
+            schema: { type: string, enum: [google, github] },
+          }
+        - { in: query, name: state, schema: { type: string } }
+        - { in: query, name: code, schema: { type: string } }
+        - { in: query, name: error, schema: { type: string } }
+      responses:
+        "302":
+          {
+            description: Redirect to the application with a session cookie on success or to the auth error page on failure,
+          }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/auth/get-session:
+    get:
+      summary: Read the current browser session
+      responses:
+        "200":
+          description: Session and user, or null when signed out
+          content:
+            application/json:
+              schema:
+                type: object
+                nullable: true
+                required: [session, user]
+                properties:
+                  session: { type: object, additionalProperties: true }
+                  user: { $ref: "#/components/schemas/User" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/auth/sign-out:
+    post:
+      summary: End the session and clear its cookie
+      responses:
+        "200":
+          description: Signed out
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success]
+                properties:
+                  success: { type: boolean }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/auth/send-verification-email:
+    post:
+      summary: Request a verification email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+                callbackURL: { type: string }
+      responses:
+        "200":
+          description: Verification email request accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: boolean }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/auth/verify-email:
+    get:
+      summary: Verify the token from an email link
+      parameters:
+        - { in: query, name: token, required: true, schema: { type: string } }
+        - { in: query, name: callbackURL, schema: { type: string } }
+      responses:
+        "200":
+          description: Verification result when no callback URL is supplied
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: boolean }
+                  user: { type: object, nullable: true }
+        "302": { description: Redirect to the callback URL }
+        "401": { description: Invalid or expired verification token }
+        "503": { $ref: "#/components/responses/Unavailable" }
+components:
+  schemas:
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password, writeOnly: true }
+        rememberMe: { type: boolean }
+        callbackURL: { type: string }
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string, format: email }
+        emailVerified: { type: boolean }
+  requestBodies:
+    Login:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Credentials" }
+    Signup:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - { $ref: "#/components/schemas/Credentials" }
+              - type: object
+                required: [name]
+                properties:
+                  name: { type: string }
+                  image: { type: string, format: uri }
+  responses:
+    SignedIn:
+      description: Signed in. The response sets the session cookie.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              redirect: { type: boolean }
+              token: { type: string }
+              url: { type: string }
+              user: { $ref: "#/components/schemas/User" }
+    Registered:
+      description: Registration accepted. Verification is required before sign-in.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              token: { type: string, nullable: true }
+              user: { $ref: "#/components/schemas/User" }
+    Invalid:
+      description: Invalid request
+    Unavailable:
+      description: Authentication is unavailable until the API is configured.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [message]
+            properties:
+              message: { type: string }

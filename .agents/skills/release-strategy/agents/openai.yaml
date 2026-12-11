@@ -1,0 +1,4 @@
+interface:
+  display_name: "Release Strategy"
+  short_description: "Choose a rollout that fits the workload and provider"
+  default_prompt: "Use $release-strategy to choose a rollout for this project and explain how to verify and roll it back."

@@ -1,0 +1,10 @@
+groups:
+  - name: launchbase.telemetry
+    rules:
+      - alert: CollectorScrapeDown
+        expr: up{job="launchbase-api"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Prometheus cannot scrape the Launchbase telemetry collector

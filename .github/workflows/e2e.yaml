@@ -1,0 +1,60 @@
+name: Browser tests
+
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  HUSKY: "0"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: launchbase_ci
+          POSTGRES_PASSWORD: ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d launchbase_ci"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      DATABASE_URL: postgres://postgres:ci_only@127.0.0.1:5432/launchbase_ci
+      POSTGRES_PASSWORD: ci_only
+      BETTER_AUTH_URL: http://localhost:3000
+      API_ORIGIN: http://127.0.0.1:4000
+      BETTER_AUTH_SECRET: disposable-pull-request-auth-secret-for-ci-only
+      RESEND_API_KEY: unused
+      RESEND_FROM_EMAIL: auth@example.test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+      - run: pnpm exec playwright install --with-deps chromium
+      - uses: ./.github/actions/start-test-app
+      - run: pnpm test:e2e
+      - name: Show startup logs on failure
+        if: failure()
+        run: |
+          for log in "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/web.log"; do
+            if [[ -f "$log" ]]; then tail -100 "$log"; fi
+          done
+      - name: Save failed browser traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: tests/e2e/test-results/**/*.zip
+          if-no-files-found: ignore
+          retention-days: 7

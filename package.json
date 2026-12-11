@@ -1,0 +1,33 @@
+{
+  "name": "launchbase",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "format": "prettier --write .",
+    "check-types": "turbo run check-types",
+    "format:check": "prettier --check .",
+    "prepare": "husky",
+    "test:integration": "vitest run --config tests/integration/vitest.config.mjs",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.mjs",
+    "test:bench": "k6 run tests/bench/session.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@trivago/prettier-plugin-sort-imports": "^6.1.0",
+    "@types/k6": "^2.4.1",
+    "eslint": "10.9.1",
+    "husky": "9.1.7",
+    "lint-staged": "16.4.0",
+    "prettier": "3.9.6",
+    "supertest": "^7.3.2",
+    "turbo": "^2.11.14",
+    "typescript": "7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

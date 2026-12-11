@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+revision=${1:?Expected a commit SHA}
+environment=${2:?Expected an environment name}
+strategy=${RELEASE_STRATEGY:-rolling-updates}
+provider="$(dirname "$0")/release-provider"
+
+case "$strategy" in
+  rolling-updates|canary|blue-green|recreate) ;;
+  *) echo "Unsupported RELEASE_STRATEGY: $strategy" >&2; exit 2 ;;
+esac
+shadow=${RELEASE_SHADOW_TRAFFIC:-false}
+case "$shadow" in
+  true|false) ;;
+  *) echo "RELEASE_SHADOW_TRAFFIC must be true or false" >&2; exit 2 ;;
+esac
+if [[ ! -x "$provider" ]]; then
+  echo "Configure tooling/release/release-provider for the deployment platform." >&2
+  exit 1
+fi
+
+run() {
+  "$provider" "$1" "$revision" "$environment" "$strategy" "${@:2}"
+}
+
+# Record the previous good release before the first mutation, including on retries.
+run prepare
+
+rollback() {
+  trap - ERR
+  echo "Rollout failed in $environment; restoring the previous release." >&2
+  run rollback || echo "Rollback failed in $environment; operator intervention required." >&2
+  exit 1
+}
+set -E
+trap rollback ERR
+
+if [[ "$shadow" == true ]]; then
+  run shadow-start
+  run shadow-analyze
+  run shadow-stop
+fi
+
+case "$strategy" in
+  recreate)
+    run stop
+    run start
+    ;;
+  rolling-updates)
+    run roll
+    ;;
+  blue-green)
+    run stage
+    run verify-preview
+    run traffic 100
+    ;;
+  canary)
+    run stage
+    run verify-preview
+    for percent in 5 25 50 100; do
+      run traffic "$percent"
+      run analyze "$percent"
+    done
+    ;;
+esac
+run verify
+if [[ -n "${RELEASE_FEATURE_FLAG:-}" ]]; then
+  run flag-enable "$RELEASE_FEATURE_FLAG"
+  run flag-verify "$RELEASE_FEATURE_FLAG"
+fi

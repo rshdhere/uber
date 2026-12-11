@@ -1,0 +1,50 @@
+name: Promote release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-main
+  cancel-in-progress: false
+
+jobs:
+  dev:
+    name: "01. dev"
+    if: vars.RELEASE_PROMOTION_ENABLED == 'true'
+    uses: ./.github/workflows/promote-stage.yaml
+    with:
+      environment: "dev"
+  integration:
+    name: "02. testing-I (systems-integration-testing)"
+    needs: dev
+    uses: ./.github/workflows/promote-stage.yaml
+    with:
+      environment: "testing-I (systems-integration-testing)"
+  performance:
+    name: "03. testing-II (performance-testing)"
+    needs: integration
+    uses: ./.github/workflows/promote-stage.yaml
+    with:
+      environment: "testing-II (performance-testing)"
+  staging:
+    name: "04. staging/pre-production"
+    needs: performance
+    uses: ./.github/workflows/promote-stage.yaml
+    with:
+      environment: "staging/pre-production"
+  production:
+    name: "05. production"
+    needs: staging
+    uses: ./.github/workflows/promote-stage.yaml
+    with:
+      environment: "production"
+  recovery:
+    name: "06. disaster-recovery"
+    needs: production
+    uses: ./.github/workflows/promote-stage.yaml
+    with:
+      environment: "disaster-recovery"

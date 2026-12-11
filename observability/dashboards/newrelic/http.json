@@ -1,0 +1,185 @@
+{
+  "name": "Launchbase API",
+  "permissions": "PRIVATE",
+  "pages": [
+    {
+      "name": "HTTP requests",
+      "widgets": [
+        {
+          "title": "Total requests",
+          "layout": {
+            "column": 1,
+            "row": 1,
+            "width": 4,
+            "height": 2
+          },
+          "visualization": {
+            "id": "viz.billboard"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "query": "FROM Metric SELECT count(http.server.request.duration) WHERE service.name = {{service}} AND deployment.environment.name = {{environment}}"
+              }
+            ]
+          }
+        },
+        {
+          "title": "HTTP 5xx responses",
+          "layout": {
+            "column": 5,
+            "row": 1,
+            "width": 4,
+            "height": 2
+          },
+          "visualization": {
+            "id": "viz.billboard"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "query": "FROM Metric SELECT count(http.server.request.duration) WHERE service.name = {{service}} AND deployment.environment.name = {{environment}} AND numeric(http.response.status_code) >= 500 AND numeric(http.response.status_code) < 600"
+              }
+            ]
+          }
+        },
+        {
+          "title": "Overall p95 latency (s)",
+          "layout": {
+            "column": 9,
+            "row": 1,
+            "width": 4,
+            "height": 2
+          },
+          "visualization": {
+            "id": "viz.billboard"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "query": "FROM Metric SELECT percentile(http.server.request.duration, 95) WHERE service.name = {{service}} AND deployment.environment.name = {{environment}}"
+              }
+            ]
+          }
+        },
+        {
+          "title": "Request rate by route (req/s)",
+          "layout": {
+            "column": 1,
+            "row": 3,
+            "width": 6,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "query": "FROM Metric SELECT rate(count(http.server.request.duration), 1 second) WHERE service.name = {{service}} AND deployment.environment.name = {{environment}} FACET http.route TIMESERIES"
+              }
+            ]
+          }
+        },
+        {
+          "title": "HTTP 5xx rate by route (req/s)",
+          "layout": {
+            "column": 7,
+            "row": 3,
+            "width": 6,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "query": "FROM Metric SELECT rate(count(http.server.request.duration), 1 second) WHERE service.name = {{service}} AND deployment.environment.name = {{environment}} AND numeric(http.response.status_code) >= 500 AND numeric(http.response.status_code) < 600 FACET http.route TIMESERIES"
+              }
+            ]
+          }
+        },
+        {
+          "title": "P95 latency by route (s)",
+          "layout": {
+            "column": 1,
+            "row": 6,
+            "width": 12,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "query": "FROM Metric SELECT percentile(http.server.request.duration, 95) WHERE service.name = {{service}} AND deployment.environment.name = {{environment}} FACET http.route TIMESERIES"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "name": "environment",
+      "type": "ENUM",
+      "isMultiSelection": false,
+      "items": [
+        {
+          "title": "dev",
+          "value": "dev"
+        },
+        {
+          "title": "testing-I (systems-integration-testing)",
+          "value": "testing-I (systems-integration-testing)"
+        },
+        {
+          "title": "testing-II (performance-testing)",
+          "value": "testing-II (performance-testing)"
+        },
+        {
+          "title": "staging/pre-production",
+          "value": "staging/pre-production"
+        },
+        {
+          "title": "production",
+          "value": "production"
+        },
+        {
+          "title": "disaster-recovery",
+          "value": "disaster-recovery"
+        }
+      ],
+      "defaultValues": [
+        {
+          "value": "dev"
+        }
+      ],
+      "replacementStrategy": "STRING"
+    },
+    {
+      "name": "service",
+      "type": "ENUM",
+      "isMultiSelection": false,
+      "items": [
+        {
+          "title": "launchbase-api",
+          "value": "launchbase-api"
+        },
+        {
+          "title": "launchbase-api-v2",
+          "value": "launchbase-api-v2"
+        }
+      ],
+      "defaultValues": [
+        {
+          "value": "launchbase-api"
+        }
+      ],
+      "replacementStrategy": "STRING"
+    }
+  ]
+}

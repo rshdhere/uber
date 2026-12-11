@@ -1,0 +1,11 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "dev": {
+      "passThroughEnv": ["API_ORIGIN"]
+    },
+    "build": {
+      "env": ["API_ORIGIN"]
+    }
+  }
+}

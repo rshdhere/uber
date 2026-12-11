@@ -1,0 +1,30 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+processors:
+  transform/environment:
+    metric_statements:
+      - context: datapoint
+        statements:
+          - set(attributes["deployment.environment.name"], resource.attributes["deployment.environment.name"]) where resource.attributes["deployment.environment.name"] != nil
+  batch: {}
+exporters:
+  otlphttp/jaeger:
+    endpoint: ${env:JAEGER_OTLP_ENDPOINT}
+  prometheus:
+    endpoint: 0.0.0.0:8889
+  otlphttp/loki:
+    endpoint: ${env:LOKI_OTLP_ENDPOINT}
+service:
+  pipelines:
+    traces:
+      { receivers: [otlp], processors: [batch], exporters: [otlphttp/jaeger] }
+    metrics:
+      {
+        receivers: [otlp],
+        processors: [transform/environment, batch],
+        exporters: [prometheus],
+      }
+    logs: { receivers: [otlp], processors: [batch], exporters: [otlphttp/loki] }

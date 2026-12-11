@@ -1,0 +1,18 @@
+rule_files:
+  - /etc/prometheus/alerts.yaml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["incident:9093"]
+
+scrape_configs:
+  - job_name: launchbase-api
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["otel-collector:8889"]
+    metric_relabel_configs:
+      - source_labels: [exported_job]
+        regex: launchbase-api-v2
+        target_label: job
+        replacement: launchbase-api-v2

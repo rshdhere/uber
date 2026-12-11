@@ -1,0 +1,71 @@
+name: Set up environments
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply_protections:
+        description: Apply reviewer and timer rules to existing environments
+        type: boolean
+        default: false
+      reviewer:
+        description: Required reviewer login (defaults to the repository owner)
+        type: string
+        required: false
+
+permissions: {}
+
+jobs:
+  setup:
+    if: ${{ !inputs.apply_protections }}
+    name: Set up ${{ matrix.environment }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment:
+          - dev
+          - testing-I (systems-integration-testing)
+          - testing-II (performance-testing)
+          - staging/pre-production
+          - production
+          - disaster-recovery
+    environment: ${{ matrix.environment }}
+    steps:
+      - run: echo "Environment is ready."
+
+  protections:
+    if: inputs.apply_protections
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.LAUNCHBASE_ENVIRONMENT_ADMIN_TOKEN || secrets.ENVIRONMENT_ADMIN_TOKEN }}
+      REVIEWER: ${{ inputs.reviewer || github.repository_owner }}
+      POLICY: |
+        {
+          "testing-I (systems-integration-testing)": 0,
+          "testing-II (performance-testing)": 0,
+          "staging/pre-production": 0,
+          "production": 15,
+          "disaster-recovery": 30
+        }
+    steps:
+      - name: Apply environment protection rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?Set the LAUNCHBASE_ENVIRONMENT_ADMIN_TOKEN repository secret}"
+          reviewer_id=$(gh api "users/$REVIEWER" --jq .id)
+          jq -r 'to_entries[] | [(.key | @uri), .value] | @tsv' <<< "$POLICY" > "$RUNNER_TEMP/timers.tsv"
+          while IFS=$'\t' read -r environment minutes; do
+            endpoint="repos/$GITHUB_REPOSITORY/environments/$environment"
+            gh api "$endpoint" |
+              jq --argjson minutes "$minutes" --argjson id "$reviewer_id" '
+                ([.protection_rules[] | select(.type == "required_reviewers")][0] // {}) as $rule |
+                {
+                  wait_timer: $minutes,
+                  prevent_self_review: ($rule.prevent_self_review // false),
+                  deployment_branch_policy,
+                  reviewers: (([$rule.reviewers[]? | {type, id: .reviewer.id}] + [{type:"User", id:$id}]) | unique_by([.type,.id]))
+                } + (if has("can_admins_bypass") then {can_admins_bypass} else {} end)
+              ' > "$RUNNER_TEMP/protections.json"
+            gh api --method PUT "$endpoint" --input "$RUNNER_TEMP/protections.json" --silent
+          done < "$RUNNER_TEMP/timers.tsv"

@@ -1,0 +1,6 @@
+[2026-12-08T17:21:13.702094025+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-12-08T17:21:14.671943675+00:00] http.list_tasks: env=<all> limit=1 cursor_in=<none> cursor_out=<none> items=0
+[2026-12-09T16:15:30.793558527+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-12-09T16:15:30.794409079+00:00] auth: mode=ChatGPT account_id=19849f63-0989-439f-956c-3d7f4466116c
+[2026-12-09T16:15:30.794636576+00:00] auth: set ChatGPT-Account-Id header: 19849f63-0989-439f-956c-3d7f4466116c
+[2026-12-09T16:15:31.909849543+00:00] http.list_tasks: env=<all> limit=1 cursor_in=<none> cursor_out=<none> items=0

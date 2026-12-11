@@ -1,0 +1,37 @@
+# Dependencies, caches, and build output
+**/node_modules
+**/.pnpm-store
+**/.next
+**/.turbo
+**/.vercel
+**/dist
+**/build
+**/out
+**/coverage
+**/*.tsbuildinfo
+
+# Local configuration and credentials
+**/.env
+**/.env.*
+!**/.env.example
+**/.aws
+**/*.pem
+**/*.key
+
+# Repository and developer tooling
+.git
+.github
+.agents
+.claude
+.codex
+.husky
+.vscode
+.zed
+
+# Local logs and OS files
+**/*-debug.log*
+**/yarn-error.log*
+**/.DS_Store
+
+# Built independently from the Go module.
+apps/api/v2

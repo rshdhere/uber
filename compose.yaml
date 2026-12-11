@@ -1,0 +1,215 @@
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/dev/Dockerfile
+  init: true
+
+x-develop: &develop
+  watch:
+    - action: sync
+      path: .
+      target: /workspace
+      ignore: [pnpm-lock.yaml, pnpm-workspace.yaml, "**/package.json"]
+    - action: rebuild
+      path: pnpm-lock.yaml
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: launchbase
+      POSTGRES_USER: launchbase
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a URL-safe development database password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "launchbase", "-d", "launchbase"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    <<: *app
+    command: pnpm --filter @repo/api db:migrate
+    environment:
+      DATABASE_URL: &database postgres://launchbase:${POSTGRES_PASSWORD}@postgres:5432/launchbase
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    develop: *develop
+    command: pnpm --filter @repo/api dev
+    volumes:
+      - ./apps/api/v1/src:/workspace/apps/api/v1/src:ro
+    environment:
+      DATABASE_URL: *database
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set a development auth secret of at least 32 characters}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      LAUNCHBASE_ENVIRONMENT: ${LAUNCHBASE_ENVIRONMENT:-dev}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    ports: ["127.0.0.1:4000:4000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      otel-collector: { condition: service_started }
+
+  redis-v2:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api-v2:
+    build:
+      context: ./apps/api/v2
+      dockerfile: ../../../docker/api/v2/Dockerfile
+    environment:
+      LAUNCHBASE_PRIMARY.ENV: local
+      LAUNCHBASE_SERVER.PORT: "8080"
+      LAUNCHBASE_SERVER.READ_TIMEOUT: "30"
+      LAUNCHBASE_SERVER.WRITE_TIMEOUT: "30"
+      LAUNCHBASE_SERVER.IDLE_TIMEOUT: "60"
+      LAUNCHBASE_SERVER.CORS_ALLOWED_ORIGINS: http://localhost:3000
+      LAUNCHBASE_DATABASE.HOST: postgres
+      LAUNCHBASE_DATABASE.PORT: "5432"
+      LAUNCHBASE_DATABASE.USER: launchbase
+      LAUNCHBASE_DATABASE.PASSWORD: ${POSTGRES_PASSWORD}
+      LAUNCHBASE_DATABASE.NAME: launchbase
+      LAUNCHBASE_DATABASE.SSL_MODE: disable
+      LAUNCHBASE_DATABASE.MAX_OPEN_CONNS: "10"
+      LAUNCHBASE_DATABASE.MAX_IDLE_CONNS: "2"
+      LAUNCHBASE_DATABASE.CONN_MAX_LIFETIME: "300"
+      LAUNCHBASE_DATABASE.CONN_MAX_IDLE_TIME: "60"
+      LAUNCHBASE_AUTH.SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      LAUNCHBASE_INTEGRATION.RESEND_API_KEY: ${RESEND_API_KEY:-}
+      LAUNCHBASE_REDIS.ADDRESS: redis-v2:6379
+      LAUNCHBASE_ENVIRONMENT: ${LAUNCHBASE_ENVIRONMENT:-dev}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_METRIC_EXPORT_INTERVAL: "15000"
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis-v2: { condition: service_healthy }
+      otel-collector: { condition: service_started }
+
+  web:
+    <<: *app
+    develop: *develop
+    command: pnpm --filter @repo/web dev
+    volumes:
+      - ./apps/web/app:/workspace/apps/web/app:ro
+      - ./apps/web/lib:/workspace/apps/web/lib:ro
+      - ./apps/web/public:/workspace/apps/web/public:ro
+      - ./packages/ui/src:/workspace/packages/ui/src:ro
+      - ./apps/web/next.config.js:/workspace/apps/web/next.config.js:ro
+    environment:
+      API_ORIGIN: http://api:4000
+
+  docs:
+    <<: *app
+    develop: *develop
+    command: pnpm --filter @repo/docs dev
+    volumes:
+      - ./apps/docs/app:/workspace/apps/docs/app:ro
+      - ./apps/docs/public:/workspace/apps/docs/public:ro
+      - ./packages/ui/src:/workspace/packages/ui/src:ro
+    ports: ["127.0.0.1:3002:3002"]
+
+  swagger:
+    image: swaggerapi/swagger-ui:v5.17.14
+    environment:
+      SWAGGER_JSON_URL: /swagger/openapi.yaml
+      VALIDATOR_URL: none
+    ports: ["127.0.0.1:3000:8081"]
+    volumes:
+      - ./apps/api/v1/src/static/openapi.yaml:/usr/share/nginx/html/openapi.yaml:ro
+      - ./docker/dev/gateway.conf:/etc/nginx/conf.d/dev-gateway.conf:ro
+    depends_on: [api, api-v2, web]
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.123.0
+    command:
+      ["--config=/etc/otelcol/config.yaml", "--config=/etc/otelcol/tempo.yaml"]
+    environment:
+      JAEGER_OTLP_ENDPOINT: http://jaeger:4318
+      LOKI_OTLP_ENDPOINT: http://loki:3100/otlp
+    volumes:
+      - ./observability/opentelemetry/collector/config.yaml:/etc/otelcol/config.yaml:ro
+      - ./observability/opentelemetry/collector/tempo.yaml:/etc/otelcol/tempo.yaml:ro
+    depends_on: [jaeger, loki, tempo]
+
+  tempo:
+    image: grafana/tempo:2.8.2
+    command: ["-config.file=/etc/tempo/dev.yaml"]
+    volumes:
+      - ./observability/traces/tempo/config.yaml:/etc/tempo/dev.yaml:ro
+
+  jaeger:
+    image: jaegertracing/jaeger:2.5.0
+    command: ["--config=/etc/jaeger/config.yaml"]
+    volumes:
+      - ./observability/traces/jaeger/config.yaml:/etc/jaeger/config.yaml:ro
+    ports: ["127.0.0.1:16686:16686"]
+
+  loki:
+    image: grafana/loki:3.4.2
+    command: ["-config.file=/etc/loki/dev.yaml"]
+    volumes:
+      - ./observability/logs/loki/config.yaml:/etc/loki/dev.yaml:ro
+    tmpfs: ["/var/lib/loki:uid=10001,gid=10001"]
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    command:
+      [
+        "--config.file=/etc/prometheus/dev.yaml",
+        "--storage.tsdb.path=/prometheus",
+      ]
+    volumes:
+      - ./observability/metrics/prometheus/scrape.yaml:/etc/prometheus/dev.yaml:ro
+      - ./observability/metrics/prometheus/alerts.yaml:/etc/prometheus/alerts.yaml:ro
+      - promdata:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+
+  incident:
+    image: prom/alertmanager:v0.29.0
+    command:
+      - --config.file=/etc/alertmanager/config.yaml
+      - --storage.path=/alertmanager
+      - --cluster.listen-address=
+    volumes:
+      - ${ALERTMANAGER_CONFIG:-./observability/alerts/local.yaml}:/etc/alertmanager/config.yaml:ro
+      - alertmanagerdata:/alertmanager
+    ports:
+      - target: 9093
+        host_ip: 127.0.0.1
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DATE_FORMATS_FULL_DATE: "YYYY-MM-DD hh:mm:ss A"
+      GF_DATE_FORMATS_INTERVAL_SECOND: "hh:mm:ss A"
+      GF_DATE_FORMATS_INTERVAL_MINUTE: "hh:mm A"
+      GF_DATE_FORMATS_INTERVAL_HOUR: "MMM DD hh:mm A"
+    volumes:
+      - ./docker/dev/grafana/sources.yaml:/etc/grafana/provisioning/datasources/dev.yaml:ro
+      - ./docker/dev/grafana/provider.yaml:/etc/grafana/provisioning/dashboards/dev.yaml:ro
+      - ./observability/dashboards/grafana:/etc/grafana/api-dashboards:ro
+      - grafanadata:/var/lib/grafana
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3003}:3000"]
+
+volumes:
+  pgdata:
+  promdata:
+  alertmanagerdata:
+  grafanadata:

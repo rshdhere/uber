@@ -1,0 +1,9 @@
+route:
+  receiver: incidentio
+  group_by: [alertname, job, instance]
+receivers:
+  - name: incidentio
+    incidentio_configs:
+      - url: "https://example.invalid/replace-with-alert-source-url"
+        alert_source_token: "replace-with-alert-source-token"
+        send_resolved: true

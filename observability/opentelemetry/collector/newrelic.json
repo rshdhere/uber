@@ -1,0 +1,23 @@
+{
+  "exporters": {
+    "otlphttp/newrelic": {
+      "endpoint": "${env:NEW_RELIC_OTLP_ENDPOINT}",
+      "headers": {
+        "api-key": "${env:NEW_RELIC_LICENSE_KEY}"
+      }
+    }
+  },
+  "service": {
+    "pipelines": {
+      "traces": {
+        "exporters": ["otlphttp/jaeger", "otlphttp/newrelic"]
+      },
+      "metrics": {
+        "exporters": ["prometheus", "otlphttp/newrelic"]
+      },
+      "logs": {
+        "exporters": ["otlphttp/loki", "otlphttp/newrelic"]
+      }
+    }
+  }
+}
