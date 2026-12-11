@@ -16,7 +16,7 @@
         "SHUTDOWN_TIMEOUT_MS",
         "NODE_ENV",
         "PORT",
-        "LAUNCHBASE_ENVIRONMENT",
+        "UBER_ENVIRONMENT",
         "OTEL_*"
       ]
     },
@@ -37,7 +37,7 @@
         "SHUTDOWN_TIMEOUT_MS",
         "NODE_ENV",
         "PORT",
-        "LAUNCHBASE_ENVIRONMENT",
+        "UBER_ENVIRONMENT",
         "OTEL_*"
       ]
     }

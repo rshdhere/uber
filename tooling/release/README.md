@@ -25,7 +25,7 @@ These environment Actions variables apply independently of the rollout strategy.
 The template supplies the orchestration. To enable live delivery:
 
 1. Implement the executable `tooling/release/release-provider` described in the provider contract for your hosting platform. The [stage workflow](../../.github/workflows/promote-stage.yaml) calls the [rollout script](deploy-release) with the full commit SHA and exact environment name. Make retries safe. Resolve the SHA to the same immutable release artifact at each stage, deploy it, and wait until the target reports that revision healthy before exiting successfully. Run the relevant integration or performance checks before returning success from the corresponding testing stage.
-2. Configure the target for each GitHub environment using the environment variable `DEPLOY_TARGET` and, if needed, the environment secret `DEPLOY_TOKEN`. The script receives both and `LAUNCHBASE_ENVIRONMENT`; pass the environment name into the deployed API processes for observability.
+2. Configure the target for each GitHub environment using the environment variable `DEPLOY_TARGET` and, if needed, the environment secret `DEPLOY_TOKEN`. The script receives both and `UBER_ENVIRONMENT`; pass the environment name into the deployed API processes for observability.
 3. Set the GitHub **repository Actions variable** `RELEASE_PROMOTION_ENABLED` to `true`. The next push to `main` starts delivery. Open **Actions → Promote release** to see the revision, active stage, approvals, and failures.
 
 A running promotion is allowed to finish. With multiple pushes during that run, GitHub concurrency can replace an older pending run with a newer one.

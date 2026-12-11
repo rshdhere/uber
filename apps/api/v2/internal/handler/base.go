@@ -5,9 +5,9 @@ import (
 
 	"github.com/labstack/echo/v4"
 
-	"launchbase/internal/middleware"
-	"launchbase/internal/server"
-	"launchbase/internal/validation"
+	"uber/internal/middleware"
+	"uber/internal/server"
+	"uber/internal/validation"
 )
 
 // Handler provides base functionality for all handlers

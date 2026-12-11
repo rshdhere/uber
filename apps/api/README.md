@@ -43,14 +43,14 @@ In development, the API starts with incomplete auth configuration and returns HT
 
 The API and Drizzle Kit accept a flat JSON file rendered by Vault Agent. Set `VAULT_SECRETS_FILE=/vault/secrets/api.json` on the API container. Store `DATABASE_URL`, `BETTER_AUTH_SECRET` and `RESEND_API_KEY` as strings in Vault. Keep `BETTER_AUTH_URL`, `RESEND_FROM_EMAIL`, the port and other ordinary settings in deployment configuration. When the file setting is empty, local development reads the existing environment or `.env`. When set, the file is authoritative for database and auth secrets, including optional OAuth client secrets. Invalid JSON and unreadable mounts fail startup without echoing their contents.
 
-The [infrastructure repo](../../infra) owns Vault installation, Kubernetes auth, service accounts, KV policies, and pod-template annotations. For example, with KV v2 and a role named `launchbase-api`, the deployment can render this mount:
+The [infrastructure repo](../../infra) owns Vault installation, Kubernetes auth, service accounts, KV policies, and pod-template annotations. For example, with KV v2 and a role named `uber-api`, the deployment can render this mount:
 
 ```yaml
 vault.hashicorp.com/agent-inject: "true"
-vault.hashicorp.com/role: launchbase-api
-vault.hashicorp.com/agent-inject-secret-api.json: kv/data/launchbase/api
+vault.hashicorp.com/role: uber-api
+vault.hashicorp.com/agent-inject-secret-api.json: kv/data/uber/api
 vault.hashicorp.com/agent-inject-template-api.json: |
-  {{- with secret "kv/data/launchbase/api" -}}
+  {{- with secret "kv/data/uber/api" -}}
   {{ .Data.data | toJSON }}
   {{- end }}
 ```

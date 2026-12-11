@@ -7,8 +7,8 @@ import (
 
 	"github.com/hibiken/asynq"
 	"github.com/rs/zerolog"
-	"launchbase/internal/config"
-	"launchbase/internal/lib/email"
+	"uber/internal/config"
+	"uber/internal/lib/email"
 )
 
 var emailClient *email.Client

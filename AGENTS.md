@@ -1,4 +1,4 @@
-# Launchbase engineering instructions
+# Uber engineering instructions
 
 At session start, follow the [project kickoff workflow](.agents/workflows/project-kickoff.md). On first use, ask for the project’s Excalidraw diagram before starting implementation. On subsequent sessions, read the reviewed design in `.agents/context/project-design.md`.
 

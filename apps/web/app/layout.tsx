@@ -12,8 +12,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Account | Launchbase",
-  description: "Manage your Launchbase account.",
+  title: "Account | Uber",
+  description: "Manage your Uber account.",
 };
 
 export default function RootLayout({

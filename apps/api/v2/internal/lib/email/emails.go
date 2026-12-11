@@ -7,7 +7,7 @@ func (c *Client) SendWelcomeEmail(to, firstName string) error {
 
 	return c.SendEmail(
 		to,
-		"Welcome to Launchbase!",
+		"Welcome to Uber!",
 		TemplateWelcome,
 		data,
 	)

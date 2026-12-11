@@ -1,7 +1,7 @@
 package middleware
 
 import (
-	"launchbase/internal/server"
+	"uber/internal/server"
 )
 
 type Middlewares struct {

@@ -8,7 +8,7 @@ import (
 	"github.com/pkg/errors"
 	"github.com/resend/resend-go/v2"
 	"github.com/rs/zerolog"
-	"launchbase/internal/config"
+	"uber/internal/config"
 )
 
 type Client struct {
@@ -37,7 +37,7 @@ func (c *Client) SendEmail(to, subject string, templateName Template, data map[s
 	}
 
 	params := &resend.SendEmailRequest{
-		From:    fmt.Sprintf("%s <%s>", "Launchbase", "onboarding@resend.dev"),
+		From:    fmt.Sprintf("%s <%s>", "Uber", "onboarding@resend.dev"),
 		To:      []string{to},
 		Subject: subject,
 		Html:    body.String(),

@@ -11,7 +11,7 @@ import (
 
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/pkgerrors"
-	"launchbase/internal/config"
+	"uber/internal/config"
 )
 
 func New(cfg *config.ObservabilityConfig) zerolog.Logger {
@@ -78,7 +78,7 @@ func (otelHook) Run(event *zerolog.Event, level zerolog.Level, message string) {
 	default:
 		record.SetSeverity(otellog.SeverityInfo)
 	}
-	global.Logger("launchbase/logger").Emit(event.GetCtx(), record)
+	global.Logger("uber/logger").Emit(event.GetCtx(), record)
 }
 
 // NewPgxLogger creates a database logger

@@ -1,8 +1,8 @@
 package handler
 
 import (
-	"launchbase/internal/server"
-	"launchbase/internal/service"
+	"uber/internal/server"
+	"uber/internal/service"
 )
 
 type Handlers struct {

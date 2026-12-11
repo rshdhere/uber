@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 30
     environment: ${{ inputs.environment }}
     env:
-      LAUNCHBASE_ENVIRONMENT: ${{ inputs.environment }}
+      UBER_ENVIRONMENT: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,4 +29,4 @@ jobs:
           RELEASE_STRATEGY: ${{ vars.RELEASE_STRATEGY }}
           RELEASE_SHADOW_TRAFFIC: ${{ vars.RELEASE_SHADOW_TRAFFIC }}
           RELEASE_FEATURE_FLAG: ${{ vars.RELEASE_FEATURE_FLAG }}
-        run: ./tooling/release/deploy-release "$GITHUB_SHA" "$LAUNCHBASE_ENVIRONMENT"
+        run: ./tooling/release/deploy-release "$GITHUB_SHA" "$UBER_ENVIRONMENT"

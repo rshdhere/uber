@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Launchbase authentication API
+  title: Uber authentication API
   version: 1.0.0
   description: Email authentication and session operations used by the web application. Swagger UI sends requests through the development gateway and the browser manages the session cookie.
 servers:

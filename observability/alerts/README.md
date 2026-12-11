@@ -1,19 +1,19 @@
-# Set up incident.io for a Launchbase project
+# Set up incident.io for a Uber project
 
-Use this walkthrough for an incident.io Basic workspace. Launchbase is the worked example. For another project, substitute its name, environment, responders, Slack workspace, and customer-facing components. Create a distinct alert source for each environment whose alerts should be routed differently. Projects covered by the same responders can share a schedule and escalation path.
+Use this walkthrough for an incident.io Basic workspace. Uber is the worked example. For another project, substitute its name, environment, responders, Slack workspace, and customer-facing components. Create a distinct alert source for each environment whose alerts should be routed differently. Projects covered by the same responders can share a schedule and escalation path.
 
 Prometheus detects a condition. Alertmanager forwards firing and resolved events to an incident.io **alert source**. An **alert rule** can turn a matching alert into a page or an incident. A **page** contacts the scheduled responder. A **declared incident** creates a response channel and an announcement in Slack. The **public status page** is where responders publish customer-facing updates.
 
 ## 1. Connect the Slack workspace
 
-Install the incident.io Slack app in the workspace where responders work. Launchbase uses `raashed-projects`. In Slack, open the **incident** app DM. The installation message identifies the announcement channel, `#incidents` in Launchbase. Open that channel and check for the incident.io welcome message. Send a test from your personal notification preferences to verify Slack DM delivery.
+Install the incident.io Slack app in the workspace where responders work. Uber uses `raashed-projects`. In Slack, open the **incident** app DM. The installation message identifies the announcement channel, `#incidents` in Uber. Open that channel and check for the incident.io welcome message. Send a test from your personal notification preferences to verify Slack DM delivery.
 
 <details>
-<summary>Launchbase screenshots (2)</summary>
+<summary>Uber screenshots (2)</summary>
 
-**Slack workspace selected for Launchbase**
+**Slack workspace selected for Uber**
 
-![Slack workspace selected for Launchbase](incident-io-images/slack-workspace.png)
+![Slack workspace selected for Uber](incident-io-images/slack-workspace.png)
 
 **Installation confirmation and Slack test DM**
 
@@ -24,15 +24,15 @@ Install the incident.io Slack app in the workspace where responders work. Launch
 ## 2. Create the alert source
 
 1. In incident.io, open **On-call → Alert routing → Sources → Create source**. On a new workspace, **On-call → Alerts → Get started** also opens the source wizard.
-2. Search for **Prometheus**, select **Prometheus Alertmanager**, enter **Launchbase Dev** as the unique name, and click **Continue**.
+2. Search for **Prometheus**, select **Prometheus Alertmanager**, enter **Uber Dev** as the unique name, and click **Continue**.
 3. Under **Connect**, select **Native notifier (v0.29+)**. The Compose image supports it. Choose **Apply Alertmanager’s grouping**. Keep this screen available for the receiver URL and source token. After saving the source, **Manage connection** reopens these instructions.
 4. Continue to **Configure**. If the wizard reports that it has received no test alert, **Continue anyway** lets you configure the source before starting Compose.
-5. Keep the default title and description mappings. For this development source, edit **Priority → A static value → P5**, then **Apply** and **Save**. Use **Team settings** to assign the owning team if appropriate. Check that **Launchbase Dev** appears under **Sources**.
+5. Keep the default title and description mappings. For this development source, edit **Priority → A static value → P5**, then **Apply** and **Save**. Use **Team settings** to assign the owning team if appropriate. Check that **Uber Dev** appears under **Sources**.
 
 Use the dashboard workflow for Basic. The Terraform export drawer generates resource configuration. Applying it requires workspace API access and a separate management credential. The source token below is for alert ingestion. [Provider authentication](https://registry.terraform.io/providers/incident-io/incident/latest/docs).
 
 <details>
-<summary>Launchbase screenshots (11)</summary>
+<summary>Uber screenshots (11)</summary>
 
 **Get started from the Alerts screen**
 
@@ -58,9 +58,9 @@ Use the dashboard workflow for Basic. The Terraform export drawer generates reso
 
 ![Configure the alert title, description, and team](incident-io-images/source-configure.png)
 
-**Launchbase Dev in the sources list**
+**Uber Dev in the sources list**
 
-![Launchbase Dev in the sources list](incident-io-images/source-created.png)
+![Uber Dev in the sources list](incident-io-images/source-created.png)
 
 **Optional Terraform export drawer**
 
@@ -110,14 +110,14 @@ After editing receiver credentials, recreate the service to pick up the mounted 
 
 ## 4. Create a schedule and escalation path
 
-1. Open **On-call → Schedules → Create schedule**. Name it **Launchbase Primary**. Under **Responders**, select the actual responders in rotation order. Launchbase used **Raashed**, Kolkata time, one concurrent shift, **All day**, and a weekly handover at 09:00 on Thursday. Use your team’s coverage hours.
+1. Open **On-call → Schedules → Create schedule**. Name it **Uber Primary**. Under **Responders**, select the actual responders in rotation order. Uber used **Raashed**, Kolkata time, one concurrent shift, **All day**, and a weekly handover at 09:00 on Thursday. Use your team’s coverage hours.
 2. Confirm the current shift in the preview, then click **Create schedule**. The saved schedule should show **On call now** and the expected person. A shift-start email verifies the schedule notification.
-3. Optionally use **Connect Slack group** to keep a Slack user group in sync with **Currently on call**. This provides a mention such as `@launchbase-oncall`.
-4. Open **On-call → Escalation paths → Create path**. Enter **Launchbase On-call**, select the owning team, and set **Level 1 → Notify → Launchbase Primary → Currently on-call**.
+3. Optionally use **Connect Slack group** to keep a Slack user group in sync with **Currently on call**. This provides a mention such as `@uber-oncall`.
+4. Open **On-call → Escalation paths → Create path**. Enter **Uber On-call**, select the owning team, and set **Level 1 → Notify → Uber Primary → Currently on-call**.
 5. For the single-responder drill, choose **Notify once**, remove the **Retry** block, and leave **Repeat if the alert is not resolved** off. Click **Create**. Check the **Current responders** column. Add a backup level only when a real backup has agreed to cover it.
 
 <details>
-<summary>Launchbase screenshots (12)</summary>
+<summary>Uber screenshots (12)</summary>
 
 **Create the first on-call schedule**
 
@@ -171,16 +171,16 @@ After editing receiver credentials, recreate the service to pick up the mounted 
 
 ## 5. Decide which alerts page someone
 
-For Launchbase Dev, keep P5 collector warnings available for manual triage. A failed scrape means Prometheus has lost visibility into the collector. Confirm customer impact separately.
+For Uber Dev, keep P5 collector warnings available for manual triage. A failed scrape means Prometheus has lost visibility into the collector. Confirm customer impact separately.
 
 For an environment that needs automatic paging, open **On-call → Alert routing → Rules**. Create a rule scoped to that environment’s source and the alert conditions that warrant waking someone. Select the escalation action and target the project’s on-call path. Enable incident declaration only when matching alerts should also create an incident and a Slack announcement. Verify the rule with a matching test event and a nonmatching event. A manually acknowledged page verifies the escalation path alone.
 
 ## 6. Publish the status page
 
-Open **Status Pages → Get started → Create status page**. Set the page title and choose an available hosted URL slug. Under **Components**, add the services customers recognize. Launchbase configured **Website** and **App**. Preview with **See how it looks**, review the components, and click **Go live** when ready. Open the hosted URL signed out and check the component names and **Subscribe to updates** button. [Launchbase status page](https://statuspage.incident.io/launchbase).
+Open **Status Pages → Get started → Create status page**. Set the page title and choose an available hosted URL slug. Under **Components**, add the services customers recognize. Uber configured **Website** and **App**. Preview with **See how it looks**, review the components, and click **Go live** when ready. Open the hosted URL signed out and check the component names and **Subscribe to updates** button. [Uber status page](https://statuspage.incident.io/uber).
 
 <details>
-<summary>Launchbase screenshots (3)</summary>
+<summary>Uber screenshots (3)</summary>
 
 **Enter the status page title and hosted URL**
 
@@ -190,9 +190,9 @@ Open **Status Pages → Get started → Create status page**. Set the page title
 
 ![Review the components and Go live control](incident-io-images/status-page-review.png)
 
-**Launchbase status page with Website and App components**
+**Uber status page with Website and App components**
 
-![Launchbase status page with Website and App components](incident-io-images/status-page-public.png)
+![Uber status page with Website and App components](incident-io-images/status-page-public.png)
 
 </details>
 
@@ -201,16 +201,16 @@ Open **Status Pages → Get started → Create status page**. Set the page title
 | Test                                    | Action                                                                                                                                                                                                                                                                               | Evidence of success                                                                                                                                                                                                   |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Prometheus → Alertmanager → incident.io | On a disposable dev stack with a healthy collector, stop it with `docker compose stop otel-collector`. Watch `CollectorScrapeDown` in Prometheus. Once incident.io receives it, restore the collector with `docker compose start otel-collector`. Restore it even if the test fails. | After two minutes of failed scrapes plus evaluation and notification delays, the alert fires. After recovery the same alert resolves. Check the source’s **Requests** and **Alerts** tabs, including the time filter. |
-| Urgent paging                           | Under **On-call → Escalations → Escalate to someone**, select **Launchbase On-call**, enter “Launchbase paging test”, select **Urgent**, and leave **Also declare an incident** unchecked. Acknowledge the notification.                                                             | The escalation lists the intended responder and changes from **Triggered** to **Acknowledged**.                                                                                                                       |
-| Slack channel announcement              | Declare an internal incident named “Launchbase Slack delivery drill — no customer impact”. Open `#incidents`, follow the response-channel link, then resolve the drill.                                                                                                              | The announcement contains the title, severity, status, and dedicated channel. Check the original post again for the updated status.                                                                                   |
+| Urgent paging                           | Under **On-call → Escalations → Escalate to someone**, select **Uber On-call**, enter “Uber paging test”, select **Urgent**, and leave **Also declare an incident** unchecked. Acknowledge the notification.                                                                         | The escalation lists the intended responder and changes from **Triggered** to **Acknowledged**.                                                                                                                       |
+| Slack channel announcement              | Declare an internal incident named “Uber Slack delivery drill — no customer impact”. Open `#incidents`, follow the response-channel link, then resolve the drill.                                                                                                                    | The announcement contains the title, severity, status, and dedicated channel. Check the original post again for the updated status.                                                                                   |
 | Public page and subscriptions           | Open the page signed out. To test subscriber delivery, subscribe with a test address you control and use a designated test page or a coordinated real update.                                                                                                                        | Anonymous access shows the intended components. Verify subscriber delivery separately by receiving the update.                                                                                                        |
 
 <details>
-<summary>Launchbase screenshots (5)</summary>
+<summary>Uber screenshots (5)</summary>
 
-**Target Launchbase On-call with a manual test**
+**Target Uber On-call with a manual test**
 
-![Target Launchbase On-call with a manual test](incident-io-images/test-page.png)
+![Target Uber On-call with a manual test](incident-io-images/test-page.png)
 
 **Escalation triggered for the current responder**
 
@@ -230,4 +230,4 @@ Open **Status Pages → Get started → Create status page**. Set the page title
 
 </details>
 
-**Launchbase verification record.** An isolated Prometheus instance evaluated the project’s collector rule and delivered firing and recovery notifications through Alertmanager. Raashed acknowledged the urgent manual page. Slack delivered the test DM and posted the declared drill in `#incidents` with its response channel. The public page returned HTTP 200 without cookies. Automatic alert-to-page routing, the Slack post’s final resolved state, and subscriber email delivery remain unverified.
+**Uber verification record.** An isolated Prometheus instance evaluated the project’s collector rule and delivered firing and recovery notifications through Alertmanager. Raashed acknowledged the urgent manual page. Slack delivered the test DM and posted the declared drill in `#incidents` with its response channel. The public page returned HTTP 200 without cookies. Automatic alert-to-page routing, the Slack post’s final resolved state, and subscriber email delivery remain unverified.

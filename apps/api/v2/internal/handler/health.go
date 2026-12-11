@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"launchbase/internal/middleware"
-	"launchbase/internal/server"
+	"uber/internal/middleware"
+	"uber/internal/server"
 
 	"github.com/labstack/echo/v4"
 )

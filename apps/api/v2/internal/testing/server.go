@@ -4,9 +4,9 @@ import (
 	"time"
 
 	"github.com/rs/zerolog"
-	"launchbase/internal/config"
-	"launchbase/internal/database"
-	"launchbase/internal/server"
+	"uber/internal/config"
+	"uber/internal/database"
+	"uber/internal/server"
 )
 
 // CreateTestServer creates a server instance for testing

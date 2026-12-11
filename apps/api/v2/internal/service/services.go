@@ -1,9 +1,9 @@
 package service
 
 import (
-	"launchbase/internal/lib/job"
-	"launchbase/internal/repository"
-	"launchbase/internal/server"
+	"uber/internal/lib/job"
+	"uber/internal/repository"
+	"uber/internal/server"
 )
 
 type Services struct {

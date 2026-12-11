@@ -6,11 +6,11 @@ import (
 	"github.com/labstack/echo/v4"
 	echoMiddleware "github.com/labstack/echo/v4/middleware"
 	"golang.org/x/time/rate"
-	"launchbase/internal/handler"
-	"launchbase/internal/middleware"
-	"launchbase/internal/server"
-	"launchbase/internal/service"
-	"launchbase/internal/telemetry"
+	"uber/internal/handler"
+	"uber/internal/middleware"
+	"uber/internal/server"
+	"uber/internal/service"
+	"uber/internal/telemetry"
 )
 
 func NewRouter(s *server.Server, h *handler.Handlers, services *service.Services) *echo.Echo {

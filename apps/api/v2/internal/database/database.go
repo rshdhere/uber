@@ -13,8 +13,8 @@ import (
 	"github.com/jackc/pgx/v5/tracelog"
 
 	"github.com/rs/zerolog"
-	"launchbase/internal/config"
-	loggerConfig "launchbase/internal/logger"
+	"uber/internal/config"
+	loggerConfig "uber/internal/logger"
 )
 
 type Database struct {

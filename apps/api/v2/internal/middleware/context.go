@@ -7,7 +7,7 @@ import (
 
 	"github.com/rs/zerolog"
 	"go.opentelemetry.io/otel/trace"
-	"launchbase/internal/server"
+	"uber/internal/server"
 )
 
 const (

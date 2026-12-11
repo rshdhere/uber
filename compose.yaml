@@ -17,13 +17,13 @@ services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_DB: launchbase
-      POSTGRES_USER: launchbase
+      POSTGRES_DB: uber
+      POSTGRES_USER: uber
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a URL-safe development database password}
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata-uber:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "launchbase", "-d", "launchbase"]
+      test: ["CMD", "pg_isready", "-U", "uber", "-d", "uber"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -32,7 +32,7 @@ services:
     <<: *app
     command: pnpm --filter @repo/api db:migrate
     environment:
-      DATABASE_URL: &database postgres://launchbase:${POSTGRES_PASSWORD}@postgres:5432/launchbase
+      DATABASE_URL: &database postgres://uber:${POSTGRES_PASSWORD}@postgres:5432/uber
     depends_on:
       postgres: { condition: service_healthy }
 
@@ -52,7 +52,7 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
-      LAUNCHBASE_ENVIRONMENT: ${LAUNCHBASE_ENVIRONMENT:-dev}
+      UBER_ENVIRONMENT: ${UBER_ENVIRONMENT:-dev}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     ports: ["127.0.0.1:4000:4000"]
     depends_on:
@@ -72,26 +72,26 @@ services:
       context: ./apps/api/v2
       dockerfile: ../../../docker/api/v2/Dockerfile
     environment:
-      LAUNCHBASE_PRIMARY.ENV: local
-      LAUNCHBASE_SERVER.PORT: "8080"
-      LAUNCHBASE_SERVER.READ_TIMEOUT: "30"
-      LAUNCHBASE_SERVER.WRITE_TIMEOUT: "30"
-      LAUNCHBASE_SERVER.IDLE_TIMEOUT: "60"
-      LAUNCHBASE_SERVER.CORS_ALLOWED_ORIGINS: http://localhost:3000
-      LAUNCHBASE_DATABASE.HOST: postgres
-      LAUNCHBASE_DATABASE.PORT: "5432"
-      LAUNCHBASE_DATABASE.USER: launchbase
-      LAUNCHBASE_DATABASE.PASSWORD: ${POSTGRES_PASSWORD}
-      LAUNCHBASE_DATABASE.NAME: launchbase
-      LAUNCHBASE_DATABASE.SSL_MODE: disable
-      LAUNCHBASE_DATABASE.MAX_OPEN_CONNS: "10"
-      LAUNCHBASE_DATABASE.MAX_IDLE_CONNS: "2"
-      LAUNCHBASE_DATABASE.CONN_MAX_LIFETIME: "300"
-      LAUNCHBASE_DATABASE.CONN_MAX_IDLE_TIME: "60"
-      LAUNCHBASE_AUTH.SECRET_KEY: ${CLERK_SECRET_KEY:-}
-      LAUNCHBASE_INTEGRATION.RESEND_API_KEY: ${RESEND_API_KEY:-}
-      LAUNCHBASE_REDIS.ADDRESS: redis-v2:6379
-      LAUNCHBASE_ENVIRONMENT: ${LAUNCHBASE_ENVIRONMENT:-dev}
+      UBER_PRIMARY.ENV: local
+      UBER_SERVER.PORT: "8080"
+      UBER_SERVER.READ_TIMEOUT: "30"
+      UBER_SERVER.WRITE_TIMEOUT: "30"
+      UBER_SERVER.IDLE_TIMEOUT: "60"
+      UBER_SERVER.CORS_ALLOWED_ORIGINS: http://localhost:3000
+      UBER_DATABASE.HOST: postgres
+      UBER_DATABASE.PORT: "5432"
+      UBER_DATABASE.USER: uber
+      UBER_DATABASE.PASSWORD: ${POSTGRES_PASSWORD}
+      UBER_DATABASE.NAME: uber
+      UBER_DATABASE.SSL_MODE: disable
+      UBER_DATABASE.MAX_OPEN_CONNS: "10"
+      UBER_DATABASE.MAX_IDLE_CONNS: "2"
+      UBER_DATABASE.CONN_MAX_LIFETIME: "300"
+      UBER_DATABASE.CONN_MAX_IDLE_TIME: "60"
+      UBER_AUTH.SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      UBER_INTEGRATION.RESEND_API_KEY: ${RESEND_API_KEY:-}
+      UBER_REDIS.ADDRESS: redis-v2:6379
+      UBER_ENVIRONMENT: ${UBER_ENVIRONMENT:-dev}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       OTEL_METRIC_EXPORT_INTERVAL: "15000"
     ports: ["127.0.0.1:8080:8080"]
@@ -209,7 +209,7 @@ services:
     ports: ["127.0.0.1:${GRAFANA_PORT:-3003}:3000"]
 
 volumes:
-  pgdata:
+  pgdata-uber:
   promdata:
   alertmanagerdata:
   grafanadata:

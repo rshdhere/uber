@@ -7,9 +7,9 @@ import (
 	"github.com/labstack/echo/v4/middleware"
 	"github.com/pkg/errors"
 	"github.com/rs/zerolog"
-	"launchbase/internal/errs"
-	"launchbase/internal/server"
-	"launchbase/internal/sqlerr"
+	"uber/internal/errs"
+	"uber/internal/server"
+	"uber/internal/sqlerr"
 )
 
 type GlobalMiddlewares struct {

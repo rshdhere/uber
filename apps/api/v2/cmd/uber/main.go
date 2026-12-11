@@ -9,15 +9,15 @@ import (
 	"syscall"
 	"time"
 
-	"launchbase/internal/config"
-	"launchbase/internal/database"
-	"launchbase/internal/handler"
-	"launchbase/internal/logger"
-	"launchbase/internal/repository"
-	"launchbase/internal/router"
-	"launchbase/internal/server"
-	"launchbase/internal/service"
-	"launchbase/internal/telemetry"
+	"uber/internal/config"
+	"uber/internal/database"
+	"uber/internal/handler"
+	"uber/internal/logger"
+	"uber/internal/repository"
+	"uber/internal/router"
+	"uber/internal/server"
+	"uber/internal/service"
+	"uber/internal/telemetry"
 )
 
 const DefaultContextTimeout = 30

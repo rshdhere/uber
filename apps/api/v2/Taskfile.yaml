@@ -1,7 +1,7 @@
 version: "3"
 
 vars:
-  LAUNCHBASE_DB_DSN: '{{.LAUNCHBASE_DB_DSN | default ""}}'
+  UBER_DB_DSN: '{{.UBER_DB_DSN | default ""}}'
 
 tasks:
   help:
@@ -19,9 +19,9 @@ tasks:
     internal: true
 
   run:
-    desc: run the cmd/launchbase application
+    desc: run the cmd/uber application
     cmds:
-      - go run ./cmd/launchbase
+      - go run ./cmd/uber
 
   migrations:new:
     desc: create a new database migration
@@ -42,7 +42,7 @@ tasks:
     deps: [confirm]
     cmds:
       - echo 'Running up migrations...'
-      - tern migrate -m ./internal/database/migrations --conn-string {{.LAUNCHBASE_DB_DSN}}
+      - tern migrate -m ./internal/database/migrations --conn-string {{.UBER_DB_DSN}}
 
   tidy:
     desc: format all .go files, and tidy and vendor module dependencies

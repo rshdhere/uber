@@ -37,7 +37,7 @@ jobs:
     if: inputs.apply_protections
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ secrets.LAUNCHBASE_ENVIRONMENT_ADMIN_TOKEN || secrets.ENVIRONMENT_ADMIN_TOKEN }}
+      GH_TOKEN: ${{ secrets.UBER_ENVIRONMENT_ADMIN_TOKEN || secrets.ENVIRONMENT_ADMIN_TOKEN }}
       REVIEWER: ${{ inputs.reviewer || github.repository_owner }}
       POLICY: |
         {
@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          : "${GH_TOKEN:?Set the LAUNCHBASE_ENVIRONMENT_ADMIN_TOKEN repository secret}"
+          : "${GH_TOKEN:?Set the UBER_ENVIRONMENT_ADMIN_TOKEN repository secret}"
           reviewer_id=$(gh api "users/$REVIEWER" --jq .id)
           jq -r 'to_entries[] | [(.key | @uri), .value] | @tsv' <<< "$POLICY" > "$RUNNER_TEMP/timers.tsv"
           while IFS=$'\t' read -r environment minutes; do

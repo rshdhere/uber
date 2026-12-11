@@ -12,8 +12,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Launchbase API reference",
-  description: "Browser authentication and system endpoints for Launchbase.",
+  title: "Uber API reference",
+  description: "Browser authentication and system endpoints for Uber.",
 };
 
 export default function RootLayout({

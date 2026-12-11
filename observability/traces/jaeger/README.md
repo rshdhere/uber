@@ -1,6 +1,6 @@
 # Jaeger API traces
 
-Use Jaeger to inspect the duration and outcome of an Express request. The API sends spans to the OpenTelemetry Collector, which forwards them to Jaeger under the service name `launchbase-api`.
+Use Jaeger to inspect the duration and outcome of an Express request. The API sends spans to the OpenTelemetry Collector, which forwards them to Jaeger under the service name `uber-api`.
 
 ## Local setup
 
@@ -11,7 +11,7 @@ Use Jaeger to inspect the duration and outcome of an Express request. The API se
 ## Find a request
 
 1. With the API running locally, send `curl -i http://localhost:4000/api/auth/get-session`.
-2. Open `http://localhost:16686`, select service `launchbase-api` and operation `GET /api/auth/get-session`, then choose **Find Traces**. Allow time for batch export.
+2. Open `http://localhost:16686`, select service `uber-api` and operation `GET /api/auth/get-session`, then choose **Find Traces**. Allow time for batch export.
 3. Open the server span. Check its duration and `http.response.status_code`. A rejected sign-in can have HTTP status 403 without an error span status. The middleware marks 5xx responses and interrupted connections as errors; an interrupted connection carries `error.type=connection_closed`.
 4. Copy the trace ID into the [Loki trace lookup](../../logs/loki/queries.md#follow-a-jaeger-trace) to see the completion log in the same time window.
 

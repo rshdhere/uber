@@ -1,7 +1,7 @@
 package router
 
 import (
-	"launchbase/internal/handler"
+	"uber/internal/handler"
 
 	"github.com/labstack/echo/v4"
 )

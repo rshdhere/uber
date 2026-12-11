@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/rs/zerolog"
-	"launchbase/internal/server"
+	"uber/internal/server"
 	"github.com/stretchr/testify/require"
 )
 

@@ -25,13 +25,13 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-const service = "launchbase-api-v2"
+const service = "uber-api-v2"
 
 func Start(ctx context.Context) (func(context.Context) error, error) {
 	if os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT") == "" {
 		return func(context.Context) error { return nil }, nil
 	}
-	environment := os.Getenv("LAUNCHBASE_ENVIRONMENT")
+	environment := os.Getenv("UBER_ENVIRONMENT")
 	if environment == "" {
 		environment = "unknown"
 	}

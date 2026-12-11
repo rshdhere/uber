@@ -1,6 +1,6 @@
 package repository
 
-import "launchbase/internal/server"
+import "uber/internal/server"
 
 type Repositories struct{}
 

@@ -6,7 +6,7 @@ Use a trace to inspect one Express request: which route handled it, how long the
 
 | Signal                      | Meaning                                                                                                                                                            |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Service and operation       | Search for `launchbase-api` and the method plus route, such as `POST /login`. Browser sign-ins use `POST /api/auth/sign-in/email`.                                 |
+| Service and operation       | Search for `uber-api` and the method plus route, such as `POST /login`. Browser sign-ins use `POST /api/auth/sign-in/email`.                                       |
 | `http.response.status_code` | The final HTTP status for a finished response. A 403 can explain a rejected sign-in even when the span status is unset.                                            |
 | Error span status           | The server returned a 5xx response or the connection closed early. An interrupted response carries `error.type=connection_closed` in place of a final HTTP status. |
 | Trace ID                    | Use the ID and the same time window to find the corresponding [completion log in Loki](../logs/loki/queries.md#follow-a-jaeger-trace).                             |

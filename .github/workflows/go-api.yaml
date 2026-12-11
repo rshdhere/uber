@@ -28,8 +28,8 @@ jobs:
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://localhost:8080/api/v2/missing)" = 404
           for _ in {1..30}; do
             if curl -fsS "http://localhost:16686/api/traces/$trace" | jq -e 'any(.data[]?.spans[]?; .operationName == "GET /api/v2/status")' &&
-               curl -fsSG http://localhost:9090/api/v1/query --data-urlencode 'query=http_server_request_duration_seconds_count{job="launchbase-api-v2",http_response_status_code="404"}' | jq -e '.data.result | length > 0' &&
-               curl -fsSG http://localhost:3003/api/datasources/proxy/uid/loki/loki/api/v1/query_range --data-urlencode "query={service_name=\"launchbase-api-v2\"} | trace_id=\"$trace\"" | jq -e '.data.result | length > 0'; then
+               curl -fsSG http://localhost:9090/api/v1/query --data-urlencode 'query=http_server_request_duration_seconds_count{job="uber-api-v2",http_response_status_code="404"}' | jq -e '.data.result | length > 0' &&
+               curl -fsSG http://localhost:3003/api/datasources/proxy/uid/loki/loki/api/v1/query_range --data-urlencode "query={service_name=\"uber-api-v2\"} | trace_id=\"$trace\"" | jq -e '.data.result | length > 0'; then
               exit 0
             fi
             sleep 3

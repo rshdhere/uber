@@ -62,8 +62,8 @@ func LoadConfig() (*Config, error) {
 
 	k := koanf.New(".")
 
-	err := k.Load(env.Provider("LAUNCHBASE_", ".", func(s string) string {
-		return strings.ToLower(strings.TrimPrefix(s, "LAUNCHBASE_"))
+	err := k.Load(env.Provider("UBER_", ".", func(s string) string {
+		return strings.ToLower(strings.TrimPrefix(s, "UBER_"))
 	}), nil)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("could not load initial env variables")
@@ -89,7 +89,7 @@ func LoadConfig() (*Config, error) {
 	}
 
 	// Override service name and environment from primary config
-	mainConfig.Observability.ServiceName = "launchbase-api-v2"
+	mainConfig.Observability.ServiceName = "uber-api-v2"
 	mainConfig.Observability.Environment = mainConfig.Primary.Env
 
 	// Validate observability config

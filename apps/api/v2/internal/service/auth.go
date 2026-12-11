@@ -1,7 +1,7 @@
 package service
 
 import (
-	"launchbase/internal/server"
+	"uber/internal/server"
 
 	"github.com/clerk/clerk-sdk-go/v2"
 )

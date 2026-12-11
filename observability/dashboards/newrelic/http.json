@@ -1,5 +1,5 @@
 {
-  "name": "Launchbase API",
+  "name": "Uber API",
   "permissions": "PRIVATE",
   "pages": [
     {
@@ -166,17 +166,17 @@
       "isMultiSelection": false,
       "items": [
         {
-          "title": "launchbase-api",
-          "value": "launchbase-api"
+          "title": "uber-api",
+          "value": "uber-api"
         },
         {
-          "title": "launchbase-api-v2",
-          "value": "launchbase-api-v2"
+          "title": "uber-api-v2",
+          "value": "uber-api-v2"
         }
       ],
       "defaultValues": [
         {
-          "value": "launchbase-api"
+          "value": "uber-api"
         }
       ],
       "replacementStrategy": "STRING"

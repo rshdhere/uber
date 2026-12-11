@@ -8,8 +8,8 @@ import (
 	"github.com/clerk/clerk-sdk-go/v2"
 	clerkhttp "github.com/clerk/clerk-sdk-go/v2/http"
 	"github.com/labstack/echo/v4"
-	"launchbase/internal/errs"
-	"launchbase/internal/server"
+	"uber/internal/errs"
+	"uber/internal/server"
 )
 
 type AuthMiddleware struct {

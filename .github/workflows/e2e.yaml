@@ -21,15 +21,15 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_DB: launchbase_ci
+          POSTGRES_DB: uber_ci
           POSTGRES_PASSWORD: ci_only
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d launchbase_ci"
+          --health-cmd "pg_isready -U postgres -d uber_ci"
           --health-interval 5s --health-timeout 3s --health-retries 12
     env:
-      DATABASE_URL: postgres://postgres:ci_only@127.0.0.1:5432/launchbase_ci
+      DATABASE_URL: postgres://postgres:ci_only@127.0.0.1:5432/uber_ci
       POSTGRES_PASSWORD: ci_only
       BETTER_AUTH_URL: http://localhost:3000
       API_ORIGIN: http://127.0.0.1:4000

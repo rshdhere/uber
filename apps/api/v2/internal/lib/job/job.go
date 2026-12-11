@@ -3,7 +3,7 @@ package job
 import (
 	"github.com/hibiken/asynq"
 	"github.com/rs/zerolog"
-	"launchbase/internal/config"
+	"uber/internal/config"
 )
 
 type JobService struct {

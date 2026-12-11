@@ -1,4 +1,4 @@
-module launchbase
+module uber
 
 go 1.24.5
 

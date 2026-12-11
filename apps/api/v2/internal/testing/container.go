@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/wait"
-	"launchbase/internal/config"
-	"launchbase/internal/database"
+	"uber/internal/config"
+	"uber/internal/database"
 )
 
 type TestDB struct {

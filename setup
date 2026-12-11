@@ -12,7 +12,7 @@ import warnings
 from tempfile import NamedTemporaryFile
 
 
-TEMPLATE_NAME = "launchbase"
+TEMPLATE_NAME = None
 
 
 def replace_file(path, data, mode):

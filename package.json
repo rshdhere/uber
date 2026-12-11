@@ -1,5 +1,5 @@
 {
-  "name": "launchbase",
+  "name": "uber",
   "private": true,
   "scripts": {
     "build": "turbo run build",

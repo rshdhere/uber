@@ -1,5 +1,5 @@
 {
-  "title": "Launchbase API",
+  "title": "Uber API",
   "layout_type": "ordered",
   "widgets": [
     {
@@ -119,7 +119,7 @@
     {
       "name": "service",
       "prefix": "service",
-      "default": "launchbase-api"
+      "default": "uber-api"
     },
     {
       "name": "environment",

@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"os"
 
-	"launchbase/internal/server"
+	"uber/internal/server"
 
 	"github.com/labstack/echo/v4"
 )

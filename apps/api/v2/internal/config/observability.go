@@ -28,7 +28,7 @@ type HealthChecksConfig struct {
 
 func DefaultObservabilityConfig() *ObservabilityConfig {
 	return &ObservabilityConfig{
-		ServiceName: "launchbase",
+		ServiceName: "uber",
 		Environment: "development",
 		Logging: LoggingConfig{
 			Level:              "info",

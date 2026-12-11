@@ -1,6 +1,6 @@
 {
-  "uid": "launchbase-http",
-  "title": "Launchbase API",
+  "uid": "uber-http",
+  "title": "Uber API",
   "schemaVersion": 39,
   "time": {
     "from": "now-1h",
@@ -293,10 +293,10 @@
         "name": "service",
         "label": "API service",
         "type": "custom",
-        "query": "launchbase-api,launchbase-api-v2",
+        "query": "uber-api,uber-api-v2",
         "current": {
-          "text": "launchbase-api",
-          "value": "launchbase-api"
+          "text": "uber-api",
+          "value": "uber-api"
         }
       },
       {

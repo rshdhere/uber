@@ -38,7 +38,7 @@ const authOperations = [
 export default function Home() {
   return (
     <main className={styles.page}>
-      <h1>Launchbase API reference</h1>
+      <h1>Uber API reference</h1>
       <p>
         The local development gateway is <code>http://localhost:3000</code>. Use
         the paths below relative to that origin.

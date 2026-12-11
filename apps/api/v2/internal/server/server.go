@@ -9,9 +9,9 @@ import (
 
 	"github.com/redis/go-redis/v9"
 	"github.com/rs/zerolog"
-	"launchbase/internal/config"
-	"launchbase/internal/database"
-	"launchbase/internal/lib/job"
+	"uber/internal/config"
+	"uber/internal/database"
+	"uber/internal/lib/job"
 )
 
 type Server struct {

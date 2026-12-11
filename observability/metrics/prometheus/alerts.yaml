@@ -1,10 +1,10 @@
 groups:
-  - name: launchbase.telemetry
+  - name: uber.telemetry
     rules:
       - alert: CollectorScrapeDown
-        expr: up{job="launchbase-api"} == 0
+        expr: up{job="uber-api"} == 0
         for: 2m
         labels:
           severity: warning
         annotations:
-          summary: Prometheus cannot scrape the Launchbase telemetry collector
+          summary: Prometheus cannot scrape the Uber telemetry collector

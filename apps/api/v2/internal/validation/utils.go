@@ -8,7 +8,7 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/labstack/echo/v4"
-	"launchbase/internal/errs"
+	"uber/internal/errs"
 )
 
 type Validatable interface {
